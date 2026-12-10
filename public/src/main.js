@@ -1,11 +1,11 @@
 import { TICK, PIECE, CELL, GRID_W as W, GRID_D as D, WEAPONS } from './config.js';
 import { Game } from './game.js?v=3';
 import { Renderer } from './render.js';
-import { Hud } from './hud.js?v=3';
-import { Audio } from './audio.js';
+import { Hud } from './hud.js?v=4';
+import { Audio } from './audio.js?v=2';
 import { eyePos } from './actor.js';
 import { DEATH_CAM, deathView } from './deathcam.js';
-import { TouchControls } from './touch.js?v=8';
+import { TouchControls } from './touch.js?v=9';
 import { track } from './analytics.js';
 
 const $ = id => document.getElementById(id);
@@ -155,6 +155,30 @@ document.addEventListener('pointerlockchange', () => {
   if (!document.pointerLockElement && mode === 'play' && !lockFailed) pause();
 });
 document.addEventListener('pointerlockerror', () => { lockFailed = true; $('lockNote').hidden = false; });
+
+// Touch aim assist: when an enemy in clear view is near the crosshair, the view eases onto their chest.
+// Stronger while firing. Thumbs are far less precise than a mouse, so this keeps fights fun on a phone.
+const ASSIST = { cone: 0.2, range: 60, pull: 3.5, firePull: 8 };
+const wrapA = a => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
+function aimAssist(dt) {
+  const h = game?.human;
+  if (!touch.enabled || mode !== 'play' || !h?.alive || game.state !== 'live' || steerOpen) return;
+  const eye = eyePos(h);
+  let best = null, bestA = ASSIST.cone;
+  for (const t of game.actors) {
+    if (!t.alive || t.team === h.team) continue;
+    const tp = { x: t.pos.x, y: t.pos.y + (t.crouching ? 0.8 : 1.15), z: t.pos.z };
+    const dx = tp.x - eye.x, dy = tp.y - eye.y, dz = tp.z - eye.z, d = Math.hypot(dx, dy, dz);
+    if (d > ASSIST.range || d < 0.5) continue;
+    const ey = wrapA(Math.atan2(-dx, -dz) - h.yaw), ep = Math.asin(dy / d) - h.pitch;
+    const ang = Math.hypot(ey, ep) * Math.min(1, d / 6);   // up close the cone widens a little
+    if (ang < bestA && game.grid.los(eye, tp)) { best = { ey, ep }; bestA = ang; }
+  }
+  if (!best) return;
+  const k = 1 - Math.exp(-(keys.has('Mouse0') ? ASSIST.firePull : ASSIST.pull) * dt);
+  h.yaw += best.ey * k;
+  h.pitch += best.ep * k;
+}
 
 function look(dx, dy) {
   if (mode !== 'play') return;
@@ -342,6 +366,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
+  aimAssist(dt);
   advance(dt);
   if (freeActive()) updateFree(dt);
   // Start the death cam before picking the view, so the first dead frame never flashes a teammate's camera.

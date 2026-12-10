@@ -41,7 +41,19 @@ export class Hud {
     if (e.type === 'pickup' && e.actor === this.game.human) this.addFeed({ health: 'Picked up health', ammo: 'Picked up ammo', launcher: 'Picked up the Rocket Launcher', rockets: 'Picked up rockets' }[e.what]);
     if (e.type === 'weaponPickup' && e.actor === this.game.human) this.addFeed(`Swapped ${weaponName(e.actor.team, e.dropped)} for ${weaponName(e.actor.team, e.weapon)}`);
     if (e.type === 'hurt' && e.actor === this.game.human) { const f = $('hurt'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
-    if (e.type === 'hurt' && e.by === this.game.human) { const h = $('hitmark'); h.classList.remove('on'); void h.offsetWidth; h.classList.add('on'); }
+    if (e.type === 'hurt' && e.by === this.game.human) { const h = $('hitmark'); h.classList.toggle('head', !!e.head); h.classList.remove('on'); void h.offsetWidth; h.classList.add('on'); }
+    if (e.type === 'death' && e.by === this.game.human && e.actor.team !== this.game.human.team) this.killPop(e.actor);
+    if (e.type === 'death' && e.actor === this.game.human) this.streak = 0;
+    if (e.type === 'round') this.streak = 0;
+  }
+  // A kill gets a big centre-screen confirmation; streaks escalate it.
+  killPop(victim) {
+    this.streak = (this.streak ?? 0) + 1;
+    const n = this.streak, tag = n >= 5 ? 'UNSTOPPABLE' : n === 4 ? 'RAMPAGE' : n === 3 ? 'TRIPLE KILL' : n === 2 ? 'DOUBLE KILL' : 'ELIMINATED';
+    const el = $('killpop');
+    el.innerHTML = `<b>${tag}</b><span>${victim.name}</span>`;
+    el.className = n >= 2 ? 'streak' : '';
+    void el.offsetWidth; el.classList.add('on');
   }
   // "Red Z (Attackers)": the team first, then the role it plays in this round.
   side(team) { return `${teamLabel(this.game.teamPiece[team])} team (${team === TEAM.ATT ? 'Attackers' : 'Defenders'})`; }

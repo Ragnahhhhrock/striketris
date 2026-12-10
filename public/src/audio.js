@@ -132,7 +132,8 @@ export class Audio {
         this.burst(0.3 * v * k, 700, 0.18);
         break;
       }
-      case 'death': if (e.actor === viewer) { this.tone(0.3, 330, 70, 0.7, 'sawtooth'); this.burst(0.2, 500, 0.5); } break;
+      case 'death': if (e.by === viewer && e.actor !== viewer) { this.tone(0.22, 880, 1320, 0.12, 'square'); this.tone(0.18, 1320, 1760, 0.18); }
+        if (e.actor === viewer) { this.tone(0.3, 330, 70, 0.7, 'sawtooth'); this.burst(0.2, 500, 0.5); } break;
       case 'stab': if (e.actor === viewer) this.tone(0.08, e.hit ? 420 : 900, 300, 0.05); break;
       case 'hurt': if (e.by === viewer) this.tone(0.14, e.head ? 1700 : 1100, e.head ? 1500 : 900, 0.07); break;
       case 'planted': this.tone(0.2, 880, 880, 0.15, 'square'); break;
