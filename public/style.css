@@ -42,6 +42,11 @@ svg.shape { vertical-align: middle; margin-right: 6px; }
   linear-gradient(45deg, transparent 47%, #fff 47% 53%, transparent 53%), linear-gradient(-45deg, transparent 47%, #fff 47% 53%, transparent 53%); }
 #hitmark.on { animation: fade .2s linear; }
 #hitmark.head { transform: scale(1.4); filter: drop-shadow(0 0 3px #ff2d2d) drop-shadow(0 0 3px #ff2d2d); }
+/* First-run coach marks on phones, shown during the countdown. */
+#coach { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); display: flex; gap: 10px; pointer-events: none; }
+#coach > div { background: var(--panel); border-bottom: 3px solid var(--gold); padding: 8px 12px; font-size: 12px; text-align: center; min-width: 96px; }
+#coach b { display: block; font-size: 13px; color: var(--gold); margin-bottom: 2px; }
+@media (orientation: portrait) { #coach { bottom: auto; top: calc(var(--st, 0px) + 96px); gap: 6px; } #coach > div { min-width: 0; width: 108px; padding: 6px 6px; font-size: 11px; } #coach b { font-size: 11px; } }
 #killpop { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); text-align: center; pointer-events: none; opacity: 0; text-shadow: var(--shadow-text); }
 #killpop b { display: block; font-size: 22px; letter-spacing: .12em; color: #fff; }
 #killpop span { font-size: 13px; opacity: .85; }

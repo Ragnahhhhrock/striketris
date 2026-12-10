@@ -1,7 +1,7 @@
 import { TICK, PIECE, CELL, GRID_W as W, GRID_D as D, WEAPONS } from './config.js';
-import { Game } from './game.js?v=3';
+import { Game } from './game.js?v=4';
 import { Renderer } from './render.js';
-import { Hud } from './hud.js?v=4';
+import { Hud } from './hud.js?v=5';
 import { Audio } from './audio.js?v=2';
 import { eyePos } from './actor.js';
 import { DEATH_CAM, deathView } from './deathcam.js';
@@ -83,6 +83,7 @@ function start(auto) {
   if (touch.enabled && auto !== true) goFullscreen();
   const restart = mode === 'pause';
   matchT0 = performance.now(); steerSent = false;
+  showCoach();
   track('game_start', { team_size: TEAM_SIZE, input: inputKind(), restart });
   camFree = false; resetFree(); timeScale = 1;
   simPaused = false; overT = 0; endDeathCam();
@@ -278,6 +279,13 @@ function updateFree(dt) {
   free.y += (fy * f + u) * sp;
   free.z += (fz * f + rz * r) * sp;
   free.y = Math.max(1, Math.min(220, free.y));
+}
+
+// Coach marks for the first few phone matches: how to move, aim and fire, shown during the countdown.
+function showCoach() {
+  if (!touch.enabled) return;
+  let n = 0; try { n = Number(localStorage.getItem('st_coach') || 0); localStorage.setItem('st_coach', String(n + 1)); } catch { /* private mode */ }
+  if (n < 3) $('coach').hidden = false;
 }
 
 function startDeathCam(reason) {

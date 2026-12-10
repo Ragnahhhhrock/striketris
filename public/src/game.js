@@ -661,6 +661,7 @@ export class Game {
     const p = this.piece;
     if (!p || p.drop < PIECE.lockHeight) return false;
     p.controlled = true;
+    if (by === 'player' && this.human) p.owner = this.human;   // whoever steers a block gets credit for what it crushes
     if (cmd.fast) { p.fast = true; this.emit('adjust', { piece: p, by }); return true; }
     const r = adjustPlacement(this, p, cmd);
     if (!r) { this.emit('blocked'); return false; }
@@ -737,7 +738,7 @@ export class Game {
       for (const c of p.cells) {
         const x0 = (p.x + c.x) * CELL, z0 = (p.z + c.z) * CELL, y0 = baseY + c.y * CELL;
         if (a.pos.x + r > x0 && a.pos.x - r < x0 + CELL && a.pos.z + r > z0 && a.pos.z - r < z0 + CELL && a.pos.y + h > y0 && a.pos.y < y0 + CELL) {
-          this.kill(a, null, 'piece'); break;
+          this.kill(a, p.owner ?? null, 'piece'); break;
         }
       }
     }
@@ -783,7 +784,7 @@ export class Game {
         // Invulnerable players get lifted onto the new block instead of being trapped inside it.
         for (let n = 0; n < 120 && hitsWorld(this.grid, a.pos.x, a.pos.y, a.pos.z, actorHeight(a)); n++) a.pos.y += 0.5;
         a.vel.y = 0;
-      } else this.kill(a, null, 'piece');
+      } else this.kill(a, p.owner ?? null, 'piece');
     }
     if (this.bomb.pos && this.bomb.state !== 'carried') {
       while (this.grid.solid(Math.floor(this.bomb.pos.x / CELL), Math.floor(this.bomb.pos.y / CELL), Math.floor(this.bomb.pos.z / CELL))) this.bomb.pos.y += CELL;
