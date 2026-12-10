@@ -5,7 +5,7 @@ import { buildMap, SITES, SPAWNS } from '../public/src/map.js';
 import { Nav } from '../public/src/nav.js';
 import { orient, restHeight, findLines, clearCells, validPlacement, SHAPES } from '../public/src/pieces.js';
 import { STATIC, EMPTY, FLOOR, BEDROCK } from '../public/src/grid.js';
-import { WEAPONS, PIT, CELL as CELL_M } from '../public/src/config.js';
+import { WEAPONS, PIT, CELL as CELL_M, RESPAWN } from '../public/src/config.js';
 import { TICK, MIN_LINE, MOVE, TEAM } from '../public/src/config.js';
 import { makeActor, resetActor, stepMovement } from '../public/src/actor.js';
 
@@ -1181,4 +1181,19 @@ test('with no bomb, nobody carries one and time goes to the side with more playe
   const g2 = new Game({ seed: 4, human: false, teamSize: 2, pieces: false });
   g2.state = 'live'; g2.timer = 0; g2.checkRoundEnd();
   assert.equal(g2.roundWinner, TEAM.DEF, 'a tie on time goes to the defenders');
+});
+
+test('respawn mode: the dead come back protected, and the first team to the kill target takes the round', () => {
+  const game = new Game({ seed: 4, human: false, teamSize: 2, pieces: false, respawn: true });
+  game.state = 'live'; game.timer = 100;
+  const v = game.actors.find(a => a.team === TEAM.DEF), k = game.actors.find(a => a.team === TEAM.ATT);
+  game.kill(v, k, 'rifle');
+  assert.equal(game.kills.attackers, 1);
+  for (let i = 0; i < 60 * 3.2; i++) game.stepRespawns(TICK);
+  assert.ok(v.alive, 'back after the delay');
+  assert.ok(v.protectT > 0);
+  const hp = v.hp; game.damage(v, 50, k, 'rifle');
+  assert.equal(v.hp, hp, 'spawn protection blocks damage');
+  game.kills.attackers = RESPAWN.kills; game.checkRoundEnd();
+  assert.equal(game.roundWinner, TEAM.ATT);
 });

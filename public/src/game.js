@@ -1,10 +1,10 @@
-import { CELL, TICK, MOVE, WEAPONS, BULLET_RANGE, BLOCK_HP, ROUND, PIECE, SKILL, TEAM, GRID_W, GRID_D, GRID_H, GADGETS, PRIMARIES, SECONDARIES, TEAM_PIECES, cleanLoadout, PIT, RIM, weaponName } from './config.js';
+import { CELL, TICK, MOVE, WEAPONS, BULLET_RANGE, BLOCK_HP, ROUND, RESPAWN, PIECE, SKILL, TEAM, GRID_W, GRID_D, GRID_H, GADGETS, PRIMARIES, SECONDARIES, TEAM_PIECES, cleanLoadout, PIT, RIM, weaponName } from './config.js';
 import { rayBox, rayBoxHit, cellCentre, EMPTY, breakable, CRATE } from './grid.js';
 import { buildMap, SITES, SPAWNS, inRect } from './map.js';
 import { Nav } from './nav.js';
 import { SHAPES, restHeight, choosePlacement, findLines, clearCells, adjustPlacement, directorAdjust } from './pieces.js';
 import { makeActor, resetActor, stepMovement, eyePos, aimDir, actorHeight, hitsWorld } from './actor.js';
-import { updateBot, initBrains } from './bots.js';
+import { updateBot, initBrains, initBrain } from './bots.js';
 import { stepLifts, resetLifts } from './lifts.js';
 import { stepWalls, resetWalls } from './walls.js';
 import { makePickups, resetPickups, stepPickups } from './pickups.js';
@@ -28,7 +28,7 @@ const DEF_NAMES = ['Grit', 'Hale', 'Ivo', 'Jett', 'Knox', 'Lark'];
 // The full match simulation. It knows nothing about rendering, so it can run headless in tests.
 export class Game {
   constructor(opts = {}) {
-    this.opts = { seed: Date.now() & 0xffff, teamSize: 5, humanTeam: TEAM.ATT, human: true, pieceInterval: PIECE.interval, skill: 'normal', pieces: true, items: true, bomb: false, friendlyFire: true, ...opts };
+    this.opts = { seed: Date.now() & 0xffff, teamSize: 5, humanTeam: TEAM.ATT, human: true, pieceInterval: PIECE.interval, skill: 'normal', pieces: true, items: true, bomb: false, respawn: false, friendlyFire: true, ...opts };
     this.rng = mulberry(this.opts.seed);
     this.grid = buildMap();
     this.nav = new Nav(this.grid);
@@ -95,6 +95,7 @@ export class Game {
     this.state = 'freeze';
     this.timer = ROUND.freeze;
     this.roundWinner = null;
+    this.kills = { attackers: 0, defenders: 0 };
     this.bomb = { state: 'carried', carrier: null, pos: null, fuse: 0, site: null };
     this.plantProgress = 0; this.defuseProgress = 0;
     this.piece = null;
@@ -144,22 +145,41 @@ export class Game {
       this.stepActors(dt, false);
       this.stepPiece(dt);
       if (this.timer <= 0) {
-        if (Math.max(this.score.attackers, this.score.defenders) >= ROUND.winScore) { this.matchOver = true; this.emit('match', { winner: this.score.attackers > this.score.defenders ? TEAM.ATT : TEAM.DEF }); } else this.startRound();
+        if (Math.max(this.score.attackers, this.score.defenders) >= (this.opts.respawn ? RESPAWN.winScore : ROUND.winScore)) { this.matchOver = true; this.emit('match', { winner: this.score.attackers > this.score.defenders ? TEAM.ATT : TEAM.DEF }); } else this.startRound();
       }
       return;
     }
     if (this.state === 'freeze') {
       this.timer -= dt;
       this.stepActors(dt, true);
-      if (this.timer <= 0) { this.state = 'live'; this.timer = ROUND.time; this.emit('live'); }
+      if (this.timer <= 0) { this.state = 'live'; this.timer = this.opts.respawn ? RESPAWN.time : ROUND.time; this.emit('live'); }
       return;
     }
     this.timer -= dt;
-    stepWalls(this, dt);
+    if (!this.opts.respawn) stepWalls(this, dt);   // closing walls end elimination rounds; respawn rounds end on kills
+    else this.stepRespawns(dt);
     this.stepActors(dt, false);
     this.stepPiece(dt);
     this.stepBomb(dt);
     this.checkRoundEnd();
+  }
+
+  // Respawn mode: the dead come back at their team's spawn, briefly protected.
+  stepRespawns(dt) {
+    for (const a of this.actors) {
+      if (a.alive) { if (a.protectT > 0) a.protectT -= dt; continue; }
+      a.respawnT = (a.respawnT ?? RESPAWN.delay) - dt;
+      if (a.respawnT > 0) continue;
+      a.respawnT = undefined;
+      resetActor(a);
+      const cells = SPAWNS[a.team].cells, [cx, cz] = cells[Math.floor(this.rng() * cells.length)];
+      const p = cellCentre(cx, 0, cz);
+      a.pos = { x: p.x + (this.rng() - 0.5), y: 0, z: p.z + (this.rng() - 0.5) };
+      a.yaw = a.team === TEAM.ATT ? 0 : Math.PI; a.pitch = 0;
+      a.protectT = RESPAWN.protect;
+      if (!a.isHuman) initBrain(this, a);
+      this.emit('respawn', { actor: a });
+    }
   }
 
   stepActors(dt, frozen) {
@@ -484,6 +504,7 @@ export class Game {
   damage(t, amount, by, cause, head = false, bounces = 0) {
     if (!t.alive || this.state === 'freeze') return;
     if (t.isHuman && this.opts.god) return;
+    if (t.protectT > 0 && cause !== 'void') return;   // fresh from a respawn
     t.hp -= amount;
     this.emit('hurt', { actor: t, by, amount, head, bounces, cause });
     if (t.brain && by) t.brain.heard = { ...by.pos };
@@ -495,7 +516,8 @@ export class Game {
     if (t.isHuman && this.opts.god) return;
     t.hp = 0; t.alive = false; t.deaths++; t.mantle = null;
     const teamKill = !!by && by !== t && by.team === t.team;
-    if (by && by !== t && !teamKill) by.kills++;
+    if (by && by !== t && !teamKill) { by.kills++; if (this.state === 'live') this.kills[by.team]++; }
+    else if (this.state === 'live' && this.opts.respawn) this.kills[t.team === TEAM.ATT ? TEAM.DEF : TEAM.ATT]++;   // a suicide or crush scores for the other side
     if (t.hasBomb) {
       t.hasBomb = false;
       const y = t.pos.y;
@@ -821,6 +843,13 @@ export class Game {
 
   checkRoundEnd() {
     if (this.state !== 'live') return;
+    if (this.opts.respawn) {
+      const k = this.kills;
+      if (k.attackers >= RESPAWN.kills) return this.endRound(TEAM.ATT, `First to ${RESPAWN.kills} kills`);
+      if (k.defenders >= RESPAWN.kills) return this.endRound(TEAM.DEF, `First to ${RESPAWN.kills} kills`);
+      if (this.timer <= 0) return this.endRound(k.attackers > k.defenders ? TEAM.ATT : TEAM.DEF, k.attackers === k.defenders ? 'Time ran out, tied on kills' : 'Most kills when time ran out');
+      return;
+    }
     const planted = this.bomb.state === 'planted';
     // Nobody left on either side (the walls closing, say) and no bomb down: the attackers failed to plant.
     if (!this.alive(TEAM.DEF).length && !this.alive(TEAM.ATT).length && !planted) return this.endRound(TEAM.DEF, 'Everyone was crushed');

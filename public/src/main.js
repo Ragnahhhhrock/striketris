@@ -1,7 +1,7 @@
 import { TICK, PIECE, CELL, GRID_W as W, GRID_D as D, WEAPONS } from './config.js';
-import { Game } from './game.js?v=2';
+import { Game } from './game.js?v=3';
 import { Renderer } from './render.js';
-import { Hud } from './hud.js?v=2';
+import { Hud } from './hud.js?v=3';
 import { Audio } from './audio.js';
 import { eyePos } from './actor.js';
 import { DEATH_CAM, deathView } from './deathcam.js';
@@ -74,7 +74,8 @@ function start(auto) {
     humanPiece: KIT.piece,
     humanLoadout: { primary: KIT.primary, secondary: KIT.secondary },
     teamSize: TEAM_SIZE,
-    skill: 'normal',
+    skill: touch.enabled ? 'easy' : 'normal',
+    respawn: true,
     pieceInterval: PIECE.interval,
     pieces: true,
     seed: Number(params.get('seed')) || undefined,
@@ -354,7 +355,7 @@ function frame(now) {
     else if (deathCam.t > DEATH_CAM - 0.5) $('death').className = 'out';
   }
   for (const e of game.drainEvents()) {
-    if (e.type === 'round') endDeathCam();
+    if (e.type === 'round' || (e.type === 'respawn' && e.actor === game.human)) endDeathCam();
     if (mode === 'play') trackEvent(e);
     renderer.handleEvent(e, view.actor);
     hud.event(e);

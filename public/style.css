@@ -215,11 +215,11 @@ body.touch #feed { top: calc(var(--st) + 66px); right: calc(var(--sr) + 14px); m
 body.touch #feed div { font-size: 11px; }
 /* Clean phone HUD: health, ammo, timer, score. No weapon slots, team label or weapon name. */
 #cls { display: none !important; }
-body.touch #slots, body.touch #weapon, body.touch #round { display: none; }
+body.touch #slots, body.touch #weapon { display: none; }
 body.touch #vitals { left: 40%; right: auto; bottom: calc(var(--sb) + 10px); gap: 18px; }
 body.touch #vitals b { font-size: 24px; }
 body.touch #vitals .bar { width: 100px; }
-body.touch #prompt { bottom: 110px; font-size: 13px; }
+body.touch #prompt { bottom: 160px; font-size: 13px; }
 body.touch #progress { bottom: 90px; }
 body.touch #banner { top: 18%; }
 body.touch #lineClear { top: 26%; font-size: 20px; }
