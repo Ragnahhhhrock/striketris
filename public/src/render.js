@@ -219,13 +219,15 @@ export class Renderer {
     this.neonTex = neonTexture();
     this.fxT = 0;
 
+    this.siteMarks = new THREE.Group();
+    this.scene.add(this.siteMarks);
     for (const site of Object.values(SITES)) {
       const [x0, x1, z0, z1] = site.zone;
       const zone = new THREE.Mesh(new THREE.PlaneGeometry((x1 - x0 + 1) * CELL, (z1 - z0 + 1) * CELL), new THREE.MeshBasicMaterial({ color: 0xc4403a, transparent: true, opacity: 0.2, depthWrite: false }));
       zone.rotation.x = -Math.PI / 2; zone.position.set((x0 + x1 + 1) / 2 * CELL, 0.02, (z0 + z1 + 1) / 2 * CELL);
       const label = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshBasicMaterial({ map: letterTexture(site.name, '#7a1f1a'), transparent: true, depthWrite: false }));
       label.rotation.x = -Math.PI / 2; label.position.set(zone.position.x, 0.03, zone.position.z);
-      this.scene.add(zone, label);
+      this.siteMarks.add(zone, label);
     }
 
     this.dynamicGroup = new THREE.Group();
@@ -356,6 +358,7 @@ export class Renderer {
 
   setGame(game) {
     this.game = game;
+    this.siteMarks.visible = !!game.opts.bomb;   // bomb sites only matter in bomb mode
     if (this.arenaFx) { this.scene.remove(this.arenaFx.group); this.arenaFx.dispose(); }
     this.arenaFx = new ArenaFx(game.grid, { tex: this.tex, neonTex: this.neonTex, calm: matchMedia('(prefers-reduced-motion: reduce)').matches });
     this.scene.add(this.arenaFx.group);

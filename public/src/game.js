@@ -28,7 +28,7 @@ const DEF_NAMES = ['Grit', 'Hale', 'Ivo', 'Jett', 'Knox', 'Lark'];
 // The full match simulation. It knows nothing about rendering, so it can run headless in tests.
 export class Game {
   constructor(opts = {}) {
-    this.opts = { seed: Date.now() & 0xffff, teamSize: 5, humanTeam: TEAM.ATT, human: true, pieceInterval: PIECE.interval, skill: 'normal', pieces: true, items: true, friendlyFire: true, ...opts };
+    this.opts = { seed: Date.now() & 0xffff, teamSize: 5, humanTeam: TEAM.ATT, human: true, pieceInterval: PIECE.interval, skill: 'normal', pieces: true, items: true, bomb: false, friendlyFire: true, ...opts };
     this.rng = mulberry(this.opts.seed);
     this.grid = buildMap();
     this.nav = new Nav(this.grid);
@@ -112,10 +112,13 @@ export class Game {
       a.yaw = a.team === TEAM.ATT ? 0 : Math.PI;
       a.pitch = 0;
     }
-    const atts = this.actors.filter(a => a.team === TEAM.ATT);
-    const carrier = atts[Math.floor(this.rng() * atts.length)];
-    carrier.hasBomb = true;
-    this.bomb.carrier = carrier;
+    // Bomb mode is off by default: rounds are team elimination. opts.bomb turns plant/defuse back on.
+    if (this.opts.bomb) {
+      const atts = this.actors.filter(a => a.team === TEAM.ATT);
+      const carrier = atts[Math.floor(this.rng() * atts.length)];
+      carrier.hasBomb = true;
+      this.bomb.carrier = carrier;
+    }
     initBrains(this);
     this.emit('round', { round: this.round });
   }
@@ -823,7 +826,11 @@ export class Game {
     if (!this.alive(TEAM.DEF).length && !this.alive(TEAM.ATT).length && !planted) return this.endRound(TEAM.DEF, 'Everyone was crushed');
     if (!this.alive(TEAM.DEF).length) return this.endRound(TEAM.ATT, 'Defenders eliminated');
     if (!this.alive(TEAM.ATT).length && !planted) return this.endRound(TEAM.DEF, 'Attackers eliminated');
-    if (this.timer <= 0 && !planted) return this.endRound(TEAM.DEF, 'Time ran out');
+    if (this.timer <= 0 && !planted) {
+      // Elimination rounds: on time, the side with more players standing wins; a tie goes to the defenders.
+      if (!this.opts.bomb && this.alive(TEAM.ATT).length > this.alive(TEAM.DEF).length) return this.endRound(TEAM.ATT, 'Time ran out, more players left');
+      return this.endRound(TEAM.DEF, 'Time ran out');
+    }
   }
 
   endRound(winner, reason) {
