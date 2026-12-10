@@ -24,7 +24,6 @@ const LOOK_SENS = 1.6;   // multiplier on the mouse sensitivity
 // main.js sets <body data-ctl="play|follow|free"> and data-pad="steer", data-steerable="1"; CSS shows groups from those.
 const BUTTONS = [
   // [id, label, code, group, hold]
-  ['tScores', 'Scores', 'Tab', 'all', true],
   ['tSteer', 'Steer', '@steer', 'steerable', false],
   ['tUp', '▲', 'ArrowUp', 'steer', false],
   ['tDown', '▼', 'ArrowDown', 'steer', false],
