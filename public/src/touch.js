@@ -19,7 +19,7 @@ const STICK_R = 54;      // px of travel for full speed
 const DEAD = 0.12;
 const HOLD_MS = 280;     // right thumb held this long without moving starts firing
 const HOLD_SLOP = 10;    // px the thumb may wander and still count as a long press
-const LOOK_SENS = 1.25;  // multiplier on the mouse sensitivity
+const LOOK_SENS = 1.6;   // multiplier on the mouse sensitivity
 
 // main.js sets <body data-ctl="play|follow|free"> and data-pad="steer", data-steerable="1"; CSS shows groups from those.
 const BUTTONS = [
