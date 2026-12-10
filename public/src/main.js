@@ -1,4 +1,4 @@
-import { TICK, PIECE, CELL, GRID_W as W, GRID_D as D, WEAPONS, teamLabel } from './config.js';
+import { TICK, PIECE, CELL, GRID_W as W, GRID_D as D, WEAPONS } from './config.js';
 import { Game } from './game.js';
 import { Renderer } from './render.js';
 import { Hud } from './hud.js';
@@ -63,63 +63,50 @@ resetFree();
 window.__renderer = renderer;
 function load(g) { game = g; renderer.setGame(g); hud.setGame(g); window.__game = g; }
 
-import { initLoadout, showLoadout, hideLoadout, pick } from './loadout.js';
-const loadoutText = p => `${teamLabel(p.piece)} team · ${WEAPONS[p.primary].name} + ${WEAPONS[p.secondary].name} + Block Knife`;
-// The loadout screen drives the menu's side and remembers the team and weapons.
-function applyPick(p) { $('optSide').value = p.side; $('loadoutBlurb').textContent = loadoutText(p); }
-initLoadout(applyPick);
-$('selGo').onclick = () => {
-  track('loadout_confirm', { team_shape: pick.piece, primary: pick.primary, secondary: pick.secondary, side: pick.side });
-  hideLoadout(); showMenu(false);
-};
-$('changeChar').onclick = () => { $('menu').hidden = true; showLoadout(); };
-$('optSide').addEventListener('change', () => { pick.side = $('optSide').value; });
+// One standard kit for everyone: Z team, assault rifle, pistol and the block knife. No menus before play.
+const KIT = { piece: 'Z', primary: 'rifle', secondary: 'pistol', side: 'attackers' };
+const TEAM_SIZE = touch.enabled ? 3 : 5;   // smaller matches keep phones smooth
 
-function menuGame() { load(new Game({ human: false, teamSize: 3, seed: Number(params.get('seed')) || undefined, skill: 'normal' })); }
-
-function start(keep) {
+function start(auto) {
   audio.unlock();
-  const m = $('optMode').value;
-  const interval = Number($('optPieces').value);
   load(new Game({
-    human: m !== 'spectate',
-    god: m === 'god',
-    humanTeam: $('optSide').value,
-    humanPiece: pick.piece,
-    humanLoadout: { primary: pick.primary, secondary: pick.secondary },
-    teamSize: Number($('optSize').value),
-    skill: $('optSkill').value,
-    pieceInterval: interval || PIECE.interval,
-    pieces: interval > 0,
+    human: true,
+    humanTeam: KIT.side,
+    humanPiece: KIT.piece,
+    humanLoadout: { primary: KIT.primary, secondary: KIT.secondary },
+    teamSize: TEAM_SIZE,
+    skill: 'normal',
+    pieceInterval: PIECE.interval,
+    pieces: true,
     seed: Number(params.get('seed')) || undefined,
   }));
-  if (touch.enabled) goFullscreen();
+  if (touch.enabled && auto !== true) goFullscreen();
+  const restart = mode === 'pause';
   matchT0 = performance.now(); steerSent = false;
-  if (keep !== true) track('game_start', { game_mode: m, side: $('optSide').value, team_shape: pick.piece, primary: pick.primary, secondary: pick.secondary, team_size: Number($('optSize').value), bot_skill: $('optSkill').value, block_rate: $('optPieces').value, input: inputKind(), restart: mode === 'pause' });
-  if (keep !== true) { camFree = m === 'spectate'; resetFree(); timeScale = 1; }
+  track('game_start', { team_size: TEAM_SIZE, input: inputKind(), restart });
+  camFree = false; resetFree(); timeScale = 1;
   simPaused = false; overT = 0; endDeathCam();
-  resume();
+  resume(auto === true);
 }
 
-function resume() {
+// A browser only grants pointer lock and fullscreen from a tap or click, so the first start on load skips them.
+function resume(noLock) {
   mode = 'play';
   document.body.dataset.mode = 'play';
   $('menu').hidden = true;
-  requestLock();
+  if (!noLock) requestLock();
 }
 
 function pause() {
   if (mode !== 'play') return;
   track('pause', { round: game.round });
   mode = 'pause';
-  showMenu(true);
+  showMenu();
 }
 
-function showMenu(paused) {
-  document.body.dataset.mode = paused ? 'pause' : 'menu';
+function showMenu() {
+  document.body.dataset.mode = 'pause';
   $('menu').hidden = false;
-  $('resume').hidden = !paused;
-  $('startBtn').textContent = paused ? 'Restart match' : 'Play';
   keys.clear();
   if (document.pointerLockElement) document.exitPointerLock();
 }
@@ -234,7 +221,7 @@ addEventListener('keyup', e => { keys.delete(e.code); if (e.code === 'Tab') hud.
 addEventListener('blur', () => keys.clear());
 
 $('startBtn').onclick = () => start();
-$('resume').onclick = resume;
+$('resume').onclick = () => resume();
 
 function humanInput() {
   const h = game.human;
@@ -280,14 +267,8 @@ function endDeathCam() {
   hud.dying = false;
 }
 
-function chooseView(now) {
+function chooseView() {
   const h = game.human;
-  if (mode === 'menu') {
-    const t = now / 1000 * 0.12;
-    const cx = W * CELL / 2, cz = D * CELL / 2;
-    const x = cx + Math.sin(t) * 62, z = cz + Math.cos(t) * 62, y = 92;
-    return { mode: 'orbit', x, y, z, yaw: Math.atan2(x - cx, z - cz), pitch: -0.95, actor: null };
-  }
   if (h?.alive) {
     const e = eyePos(h);
     return { mode: 'first', x: e.x, y: e.y, z: e.z, yaw: h.yaw + h.recoilYaw, pitch: h.pitch + h.recoil, actor: h, reloading: h.reloadT > 0, reloadP: h.reloadT > 0 ? Math.min(1, Math.max(0, 1 - h.reloadT / WEAPONS[h.cur].reload)) : -1, weapon: h.cur, scoped: h.scoped, zoom: WEAPONS[h.cur].scope ?? 1 };
@@ -305,7 +286,7 @@ function chooseView(now) {
   return { mode: 'free', x: free.x, y: free.y, z: free.z, yaw: free.yaw, pitch: free.pitch, actor: null };
 }
 
-// Gameplay events worth counting. Only called while a match is being played, never for the menu's background match.
+// Gameplay events worth counting. Only called while a match is being played.
 function trackEvent(e) {
   switch (e.type) {
     case 'lines': track('line_clear', { lines: e.count }); break;
@@ -336,9 +317,8 @@ function advance(dt) {
     if (mode !== 'pause' && !(spectating && simPaused)) game.step(TICK);
     accumulator -= TICK;
   }
-  if (mode === 'menu' && game.matchOver) menuGame();
-  // A spectate-only session rolls into a fresh match instead of stopping.
-  if (mode === 'play' && !game.human && game.matchOver) { overT += dt; if (overT > 6) start(true); }
+  // A finished match rolls into a fresh one, so a phone never needs a keyboard to continue.
+  if (mode === 'play' && game.matchOver) { overT += dt; if (overT > 7) start(true); }
 }
 
 function specText(view) {
@@ -366,7 +346,7 @@ function frame(now) {
   // Start the death cam before picking the view, so the first dead frame never flashes a teammate's camera.
   const dead = game.events.find(e => e.type === 'death' && e.actor === game.human);
   if (dead && mode === 'play') startDeathCam(dead.reason);
-  const view = chooseView(now);
+  const view = chooseView();
   lastView = view;
   if (deathCam) {
     deathCam.t += dt;
@@ -389,6 +369,7 @@ function frame(now) {
   document.body.dataset.view = view.mode;
   const steerable = !!(controllable() && !deathCam && game.piece && game.piece.drop >= 4.5);
   $('ctrlbar').hidden = !steerable || touch.enabled;
+  $('clickNote').hidden = touch.enabled || mode !== 'play' || lockFailed || !!document.pointerLockElement;
   if (touch.enabled) {
     if (!steerable) steerOpen = false;
     const b = document.body.dataset;
@@ -405,8 +386,8 @@ function frame(now) {
   }
 }
 
-menuGame();
-showMenu(false);
-if (!params.get('skipselect')) { $('menu').hidden = true; showLoadout(); }
+// The first tap or click unlocks sound and, on phones, fullscreen and landscape lock.
+addEventListener('pointerdown', () => { audio.unlock(); if (touch.enabled) goFullscreen(); }, { once: true, capture: true });
+start(true);
 window.__start = start;
 requestAnimationFrame(frame);

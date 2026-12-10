@@ -22,7 +22,7 @@ Touch devices get on-screen controls automatically (add `?touch=1` to force them
 ## The rules being tested
 
 - **Rounds:** team arena combat, first to 8. Attackers and defenders fight over the map while blocks fall. The round objective is a plant-and-defuse bomb at sites A and B.
-- **Spectate:** pick "Spectate only" in the menu, or press F after you die, for a free-fly camera. 1-4 set speed, P pauses, G drops a block. "Play, invulnerable" lets you walk the map without dying.
+- **Spectate:** after you die, press F for a free-fly camera. 1-4 set speed, P pauses, G drops a block.
 - **Blocks:** classic Tetris colours (I cyan, O yellow, T purple, S green, Z red, J blue, L orange).
 - **Blocks:** a tetromino drops every few seconds. A red ghost and sky beam show where, about 3 seconds ahead. It kills anything underneath.
 - **Steering:** a block takes about 4.5 seconds to fall and can be moved, rotated, flipped over and tumbled upright the whole way down, until the last 1.5 cells. Arrow keys move (relative to your camera), Z and X rotate, V flips, B tumbles, Enter hard drops. Rotations pivot around the centre and try small wall kicks. Anyone spectating, dead or invulnerable can steer. If nobody does, an AI director nudges the block once to help finish a line. A steered block can never seal off a site or trap a player.
@@ -63,7 +63,7 @@ Everyone is the same standard blocky figure, Minecraft style: a cube head, a box
 
 ## Loadouts
 
-There are no classes. The game opens on the loadout screen: pick a team, one primary weapon, one pistol and a side. Every loadout also carries the block knife, so there are 6 loadouts. Your pick is remembered, and "Loadout" in the menu reopens the screen. Add `?skipselect=1` to go straight to the menu. A new pick applies from the next round. Bots take a mix of primaries and pistols.
+There are no classes and no menus before play. The game starts straight into a match with one standard kit: Z team, assault rifle, pistol and the block knife. Bots take a mix of primaries and pistols.
 
 All guns are block-shaped, fully automatic, and fire blocks. Stats are in `WEAPONS` in `config.js`.
 
@@ -76,7 +76,7 @@ All guns are block-shaped, fully automatic, and fire blocks. Stats are in `WEAPO
 | Pistol | Machine Pistol | Rapid fire, 20 rounds, 15 damage |
 | Melee | Block Knife | 34 damage a stab, never kills in one hit |
 
-Weapon slots are 1 (primary), 2 (pistol), 3 (knife) and 4 (the rocket launcher, once you pick one up off the map). Code for the screen is in `public/src/loadout.js`; picking and applying loadouts is `cleanLoadout`, `resetActor` and `Game.setLoadout`.
+Weapon slots are 1 (primary), 2 (pistol), 3 (knife) and 4 (the rocket launcher, once you pick one up off the map). Applying loadouts is `cleanLoadout`, `resetActor` and `Game.setLoadout`.
 
 ## Design
 
@@ -97,7 +97,6 @@ Tokens are in `public/design/tokens.css`, the rules in `DESIGN.md`, and a live r
 | `public/src/bots.js` | Bot behaviour |
 | `public/src/looks.js` | A fighter's team and block colour, and the face colours |
 | `public/src/characters.js` | The block figure rig, weapon models and animation |
-| `public/src/loadout.js` | The loadout screen: team, weapons and side |
 | `public/src/render.js`, `hud.js`, `audio.js`, `main.js` | Browser layer |
 
 The simulation has no rendering dependency, which keeps a later move to a multiplayer server open.

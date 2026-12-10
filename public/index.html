@@ -65,7 +65,7 @@
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
-<body data-mode="menu">
+<body data-mode="play">
 <canvas id="view"></canvas>
 <div id="rotate">Rotate your phone to landscape</div>
 
@@ -100,66 +100,29 @@
   <div id="ctrlbar" hidden><b>Steer block</b><span>Arrows move</span><span>Z X rotate</span><span>V flip</span><span>B tumble</span><span>Enter hard drop</span></div>
   <div id="specbar" hidden><b id="specState"></b><span id="specHint"></span></div>
   <div id="debug" hidden>debug</div>
+  <div id="clickNote" hidden>Click to aim and shoot</div>
   <div id="lockNote" hidden>Mouse lock is blocked here. Hold right mouse to look.</div>
-</div>
-
-<div id="select" hidden>
-  <div class="card wide">
-    <h1>Loadout</h1>
-    <p class="sub">Pick your team, a primary weapon and a pistol. Everyone carries a block knife. You can change it from the menu any time.</p>
-    <div class="selGrid">
-      <div class="selStage">
-        <canvas id="selView"></canvas>
-        <div id="selName"></div><div id="selKit" class="sub"></div>
-        <div id="selHint" class="hint"></div>
-      </div>
-      <div class="selPick">
-        <h3>Team</h3><div id="selTeams" class="chips teams"></div>
-        <h3>Primary weapon</h3><div id="selPrimary" class="classes"></div>
-        <h3>Pistol</h3><div id="selSecondary" class="classes"></div>
-        <h3>Side</h3><div id="selSide" class="chips"><button data-side="attackers">Attackers</button><button data-side="defenders">Defenders</button></div>
-      </div>
-    </div>
-    <div class="row"><button id="selGo">Continue</button></div>
-  </div>
 </div>
 
 <div id="menu" hidden>
   <div class="card">
-    <h1>StrikeTris</h1>
+    <h1>Paused</h1>
     <p class="tag">Shoot. Stack. Clear the line.</p>
-    <p class="sub">Tetris meets Counter-Strike. Arena shooter combat while giant blocks fall into the map. Grey box build.</p>
-    <div class="pillars">
-      <div><b>Shoot</b>Team arena combat with block-shaped guns.</div>
-      <div><b>Stack</b>Falling blocks stay as cover, stairs and walls. Steer them onto enemies.</div>
-      <div><b>Clear</b>Fill a wall-to-wall row and it vanishes, hurting anyone close.</div>
-    </div>
-    <div class="opts">
-      <label>Mode <select id="optMode"><option value="play">Play</option><option value="god">Play, invulnerable</option><option value="spectate">Spectate and steer blocks</option></select></label>
-      <label>Side <select id="optSide"><option value="attackers">Attackers</option><option value="defenders">Defenders</option></select></label>
-      <label>Team size <select id="optSize"><option value="2">2 v 2</option><option value="3">3 v 3</option><option value="5" selected>5 v 5</option></select></label>
-      <label>Bots <select id="optSkill"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></label>
-      <label>Blocks <select id="optPieces"><option value="8">Slow</option><option value="5" selected>Normal</option><option value="3.4">Frantic</option><option value="0">Off</option></select></label>
-    </div>
-    <p id="loadoutBlurb" class="blurb"></p>
     <div class="row">
-      <button id="startBtn">Play</button>
-      <button id="changeChar" class="alt">Loadout</button>
-      <button id="resume" class="alt" hidden>Resume</button>
+      <button id="resume">Resume</button>
+      <button id="startBtn" class="alt">Restart match</button>
     </div>
     <div class="keys">
       <div><kbd>WASD</kbd> Move</div><div><kbd>Mouse</kbd> Aim and fire</div>
       <div><kbd>Space</kbd> Jump. Hold at a ledge to climb</div><div><kbd>E</kbd> Hold to interact</div>
       <div><kbd>Shift</kbd> Walk <kbd>Ctrl</kbd> Crouch</div><div><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Weapons <kbd>Wheel</kbd> Cycle <kbd>R</kbd> Reload</div>
-      <div><kbd>Right mouse</kbd> Scope (sniper rifle)</div><div><kbd>E</kbd> Swap for a dropped weapon</div>
-      <div><kbd>Tab</kbd> Scores <kbd>Esc</kbd> Menu</div><div><kbd>G</kbd> Call a new block <kbd>`</kbd> Debug</div>
+      <div><kbd>Tab</kbd> Scores <kbd>Esc</kbd> Menu</div><div><kbd>G</kbd> Call a new block</div>
       <div>Walk over items for the rocket launcher, ammo and health. Rocket jumps work</div>
     </div>
-    <p class="sub spec">Spectating (or after you die, press F): <kbd>WASD</kbd> fly, <kbd>Space</kbd> up, <kbd>C</kbd> down, <kbd>Shift</kbd> fast, <kbd>1</kbd>-<kbd>4</kbd> speed, <kbd>P</kbd> pause, <kbd>Q</kbd> <kbd>E</kbd> switch player.<br>Steering the falling block (spectating, after you die, or invulnerable): <kbd>Arrows</kbd> move, <kbd>Z</kbd> <kbd>X</kbd> rotate, <kbd>V</kbd> flip, <kbd>B</kbd> tumble, <kbd>Enter</kbd> hard drop.</p>
     <div class="touchkeys">
       <div><b>Left thumb</b> Move stick</div><div><b>Right thumb</b> Drag to look</div>
-      <div><b>Fire</b> Hold to shoot, drag on it to aim</div><div><b>Scope</b> Hold to zoom with the sniper rifle</div><div><b>Use</b> Hold to interact</div>
-      <div><b>Steer</b> Opens the falling block pad when you can steer</div><div><b>II</b> Pause and menu</div>
+      <div><b>Fire</b> Hold to shoot, drag on it to aim</div><div><b>Use</b> Hold to interact</div>
+      <div><b>II</b> Pause and menu</div>
     </div>
     <p class="sub tip"><a href="https://buy.stripe.com/fZu00b521d4p4gU0UcaAw05" target="_blank" rel="noopener">☕ Buy me a coffee ($5)</a></p>
     <p class="touch">Add to Home Screen for full screen on iPhone.</p>
@@ -167,6 +130,6 @@
   </div>
 </div>
 
-<script type="module" src="src/main.js?v=9"></script>
+<script type="module" src="src/main.js?v=10"></script>
 </body>
 </html>

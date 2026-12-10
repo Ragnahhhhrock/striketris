@@ -10,8 +10,7 @@ export function track(name, params = {}) {
 }
 
 // Events (all snake_case):
-//   loadout_confirm  team_shape, primary, secondary, side
-//   game_start       game_mode, side, team_shape, primary, secondary, team_size, bot_skill, block_rate, input, restart
+//   game_start       team_size, input, restart
 //   block_steer      game_mode          first time the player steers a falling block in a match (terminal/spectate use)
 //   line_clear       lines              rows cleared by one landing
 //   player_death     cause, round       cause: bullet weapon id, piece, void, fall, blast, lift, line, wall

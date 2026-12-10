@@ -39,7 +39,7 @@ export class Hud {
     if (e.type === 'lines') { this.addFeed(`Line clear: ${e.count} cubes`, true); this.lineClear(e.count); }
     if (e.type === 'telegraph') this.blockTip();
     if (e.type === 'roundEnd') this.banner(`${this.side(e.winner)} win the round`, e.reason);
-    if (e.type === 'match') this.banner(`${this.side(e.winner)} win the match`, 'Press Esc for the menu');
+    if (e.type === 'match') this.banner(`${this.side(e.winner)} win the match`, 'Next match starting');
     if (e.type === 'round') $('banner').hidden = true;
     if (e.type === 'pickup' && e.actor === this.game.human) this.addFeed({ health: 'Picked up health', ammo: 'Picked up ammo', launcher: 'Picked up the Rocket Launcher', rockets: 'Picked up rockets' }[e.what]);
     if (e.type === 'weaponPickup' && e.actor === this.game.human) this.addFeed(`Swapped ${weaponName(e.actor.team, e.dropped)} for ${weaponName(e.actor.team, e.weapon)}`);
