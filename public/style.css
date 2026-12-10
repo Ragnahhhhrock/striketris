@@ -149,12 +149,14 @@ body.touch:not([data-mode="play"]) #touch { display: none; }
 #touch { position: fixed; inset: 0; z-index: 5; pointer-events: none; touch-action: none; font-size: 14px; }
 #touch > * { pointer-events: auto; touch-action: none; }
 #tLook { position: absolute; inset: 0; }
-#tStickZone { position: absolute; left: 0; top: 30%; bottom: 0; width: 42%; }
-#tStick { position: absolute; left: calc(var(--sl) + 90px); bottom: calc(var(--sb) + 90px); width: 0; height: 0; opacity: .35; transition: opacity var(--t-fast); }
-#tStickZone.on #tStick { opacity: .9; }
-#tStick::before { content: ''; position: absolute; left: -54px; top: -54px; width: 108px; height: 108px; border: 2px solid var(--line); background: var(--panel); }
-#tStick i { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; background: var(--ink); opacity: .85; }
-#tStickZone:not(.on) #tStick { left: calc(var(--sl) + 90px) !important; top: auto !important; bottom: calc(var(--sb) + 90px); }
+#tPad { position: absolute; left: calc(var(--sl) + 24px); bottom: calc(var(--sb) + 24px); width: 168px; height: 168px; }
+#tPad i { position: absolute; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 20px; background: var(--panel); border: 1px solid var(--line); color: var(--ink); text-shadow: var(--shadow-text); pointer-events: none; }
+#tPad i[data-d="up"] { left: 56px; top: 0; }
+#tPad i[data-d="down"] { left: 56px; bottom: 0; }
+#tPad i[data-d="left"] { left: 0; top: 56px; }
+#tPad i[data-d="right"] { right: 0; top: 56px; }
+#tPad[data-dir="up"] i[data-d="up"], #tPad[data-dir="down"] i[data-d="down"], #tPad[data-dir="left"] i[data-d="left"], #tPad[data-dir="right"] i[data-d="right"] { background: var(--well-400); border-color: var(--ink); }
+body[data-pad="steer"] #tPad { display: none; }
 
 #touch .tb, #tMenu { position: absolute; padding: 0; min-height: 0; width: 60px; height: 60px; font-size: 13px; background: var(--panel); border: 1px solid var(--line); color: var(--ink); text-shadow: var(--shadow-text); display: none; }
 #touch .tb.on, #tMenu:active { background: var(--well-400); border-color: var(--ink); }
@@ -169,14 +171,8 @@ body[data-pad="steer"] #tSteer { background: var(--steer); color: #001418; text-
 /* Combat pad */
 body[data-ctl="play"]:not([data-pad]) #touch .tb[data-g="play"],
 body[data-ctl="play"][data-pad=""] #touch .tb[data-g="play"] { display: block; }
-#tFire { right: calc(var(--sr) + 20px); bottom: calc(var(--sb) + 24px); width: 96px !important; height: 96px !important; background: var(--strike) !important; font-size: 16px !important; font-weight: 700; text-shadow: none !important; color: #fff !important; border: 0 !important; }
+#tFire { right: calc(var(--sr) + 20px); bottom: calc(var(--sb) + 24px); width: 120px !important; height: 120px !important; background: var(--strike) !important; font-size: 16px !important; font-weight: 700; text-shadow: none !important; color: #fff !important; border: 0 !important; }
 #tFire.on { background: var(--strike-hover) !important; }
-#tJump { right: calc(var(--sr) + 128px); bottom: calc(var(--sb) + 36px); width: 72px !important; height: 72px !important; }
-#tReload { right: calc(var(--sr) + 20px); bottom: calc(var(--sb) + 132px); }
-#tUse { right: calc(var(--sr) + 88px); bottom: calc(var(--sb) + 132px); }
-#tCrouch { right: calc(var(--sr) + 156px); bottom: calc(var(--sb) + 120px); }
-#tSwap { right: calc(var(--sr) + 20px); bottom: calc(var(--sb) + 200px); }
-#tScope { right: calc(var(--sr) + 156px); bottom: calc(var(--sb) + 188px); }
 
 /* Steer pad (falling block): arrows left, actions right */
 body[data-pad="steer"] #touch .tb[data-g="steer"] { display: block; border-color: var(--steer); }
@@ -212,6 +208,7 @@ body.touch #top { top: calc(var(--st) + 8px); padding: 3px 14px 4px; min-width: 
 body.touch #timer { font-size: 24px; }
 body.touch #feed { top: calc(var(--st) + 66px); right: calc(var(--sr) + 14px); max-width: 40vw; }
 body.touch #feed div { font-size: 11px; }
+body.touch #slots, body.touch #cls { display: none; }
 body.touch #vitals { left: 40%; right: auto; bottom: calc(var(--sb) + 10px); gap: 18px; }
 body.touch #vitals b { font-size: 24px; }
 body.touch #vitals .bar { width: 100px; }
@@ -238,22 +235,21 @@ body.touch #clickNote { position: absolute; bottom: 70px; left: 50%; transform: 
   body.touch #prompt { bottom: 290px; }
   body.touch #vitals { flex-direction: column; align-items: flex-start; gap: 6px; }
   body.touch #vitals .right { text-align: left; }
-  body.touch #slots, body.touch #cls { display: none; }
-  body.touch #progress { bottom: 270px; }
-  #tStickZone { top: 45%; width: 50%; }
-  #tStick { left: calc(var(--sl) + 80px); bottom: calc(var(--sb) + 70px); }
-  #tStickZone:not(.on) #tStick { left: calc(var(--sl) + 80px) !important; bottom: calc(var(--sb) + 70px); }
+    body.touch #progress { bottom: 270px; }
+  #tPad { left: calc(var(--sl) + 12px); bottom: calc(var(--sb) + 60px); width: 150px; height: 150px; }
+  #tPad i { width: 50px; height: 50px; }
+  #tPad i[data-d="up"], #tPad i[data-d="down"] { left: 50px; }
+  #tPad i[data-d="left"], #tPad i[data-d="right"] { top: 50px; }
   #touch .tb { width: 52px; height: 52px; font-size: 12px; }
   #touch .tb[data-g="all"], #touch .tb[data-g="steerable"] { height: 40px; width: 52px; }
   #tScores { right: calc(var(--sr) + 62px); }
   #tSteer { right: calc(var(--sr) + 120px); }
-  #tFire, #tDrop, #tNext, #tUpFly { right: calc(var(--sr) + 14px); bottom: calc(var(--sb) + 20px); width: 84px !important; height: 84px !important; }
-  #tJump, #tTumble, #tPrev, #tDownFly { right: calc(var(--sr) + 106px); bottom: calc(var(--sb) + 24px); width: 62px !important; height: 62px !important; }
-  #tReload, #tRotL, #tCam { right: calc(var(--sr) + 14px); bottom: calc(var(--sb) + 112px); }
-  #tUse, #tRotR, #tPause { right: calc(var(--sr) + 74px); bottom: calc(var(--sb) + 112px); }
-  #tCrouch, #tFlip, #tFast { right: calc(var(--sr) + 134px); bottom: calc(var(--sb) + 96px); }
-  #tSwap { right: calc(var(--sr) + 14px); bottom: calc(var(--sb) + 172px); }
-  #tScope { right: calc(var(--sr) + 134px); bottom: calc(var(--sb) + 160px); }
+  #tFire { right: calc(var(--sr) + 14px); bottom: calc(var(--sb) + 80px); width: 104px !important; height: 104px !important; }
+  #tDrop, #tNext, #tUpFly { right: calc(var(--sr) + 14px); bottom: calc(var(--sb) + 20px); width: 84px !important; height: 84px !important; }
+  #tTumble, #tPrev, #tDownFly { right: calc(var(--sr) + 106px); bottom: calc(var(--sb) + 24px); width: 62px !important; height: 62px !important; }
+  #tRotL, #tCam { right: calc(var(--sr) + 14px); bottom: calc(var(--sb) + 112px); }
+  #tRotR, #tPause { right: calc(var(--sr) + 74px); bottom: calc(var(--sb) + 112px); }
+  #tFlip, #tFast { right: calc(var(--sr) + 134px); bottom: calc(var(--sb) + 96px); }
   #tUp { left: calc(var(--sl) + 62px); bottom: calc(var(--sb) + 80px); }
   #tLeft { left: calc(var(--sl) + 8px); bottom: calc(var(--sb) + 28px); }
   #tDown { left: calc(var(--sl) + 62px); bottom: calc(var(--sb) - 24px); }

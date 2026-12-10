@@ -5,7 +5,7 @@ import { Hud } from './hud.js';
 import { Audio } from './audio.js';
 import { eyePos } from './actor.js';
 import { DEATH_CAM, deathView } from './deathcam.js';
-import { TouchControls } from './touch.js?v=6';
+import { TouchControls } from './touch.js?v=7';
 import { track } from './analytics.js';
 
 const $ = id => document.getElementById(id);
@@ -44,7 +44,6 @@ const touch = new TouchControls({
   key: (code, down) => dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, bubbles: true, cancelable: true })),
   look: (dx, dy) => look(dx, dy),
   pause: () => pause(),
-  swap: () => cycleWeapon(1),
   toggleSteer: () => { steerOpen = !steerOpen; },
 });
 
@@ -234,7 +233,8 @@ function humanInput() {
   i.crouch = keys.has('ControlLeft') || keys.has('KeyC');
   i.walk = keys.has('ShiftLeft');
   i.fire = keys.has('Mouse0');
-  i.use = keys.has('KeyE');
+  // Touch has no Use button: standing on a site plants, standing by a planted bomb defuses.
+  i.use = keys.has('KeyE') || (touch.enabled && game.useBusy(h));
   i.reload = keys.has('KeyR');
   i.gadget = keys.has('KeyF') || keys.has('KeyQ');
   i.scope = keys.has('Mouse2') || keys.has('KeyT');
@@ -330,7 +330,7 @@ function specText(view) {
   const speed = simPaused ? 'Paused' : `${timeScale}x`;
   const cam = view.mode === 'free' ? 'Free camera' : `Following ${view.actor?.name ?? ''}`;
   const hint = touch.enabled
-    ? (view.mode === 'free' ? 'Stick flies, drag to look, Up and Down change height' : 'Next and Prev switch player, Camera goes free')
+    ? (view.mode === 'free' ? 'Pad flies, drag to look, Up and Down change height' : 'Next and Prev switch player, Camera goes free')
     : view.mode === 'free'
     ? 'WASD fly, Space up, C down, Shift fast, F follow, 1-4 speed, P pause, G new block'
     : 'Space or E next, Q previous, F free camera, 1-4 speed, P pause';
