@@ -1,4 +1,4 @@
-// Touch controls: floating move stick, drag-to-look, action buttons, block steer pad.
+// Touch controls: four-direction move pad, drag-to-look, one Fire button, block steer pad.
 // Buttons feed the same key codes the keyboard uses, so main.js has one input path.
 const $ = id => document.getElementById(id);
 const capture = (el, id) => { try { el.setPointerCapture(id); } catch { /* pointer already gone */ } };
@@ -14,20 +14,13 @@ export const isTouch = () => {
   return (navigator.maxTouchPoints || 0) > 1 && ('ontouchstart' in window);
 };
 
-const STICK_R = 54;      // px of travel for full speed
-const DEAD = 0.12;
+const DEAD = 14;         // px from the pad centre before a direction kicks in
 const LOOK_SENS = 1.25;  // multiplier on the mouse sensitivity
 
 // main.js sets <body data-ctl="play|follow|free"> and data-pad="steer", data-steerable="1"; CSS shows groups from those.
 const BUTTONS = [
   // [id, label, code, group, hold]
   ['tFire', 'Fire', 'Mouse0', 'play', true],
-  ['tJump', 'Jump', 'Space', 'play', true],
-  ['tUse', 'Use', 'KeyE', 'play', true],
-  ['tReload', 'Reload', 'KeyR', 'play', true],
-  ['tCrouch', 'Crouch', 'KeyC', 'play', true],
-  ['tSwap', 'Swap', '@swap', 'play', false],
-  ['tScope', 'Scope', 'KeyT', 'play', true],
   ['tScores', 'Scores', 'Tab', 'all', true],
   ['tSteer', 'Steer', '@steer', 'steerable', false],
   ['tUp', '▲', 'ArrowUp', 'steer', false],
@@ -49,7 +42,8 @@ const BUTTONS = [
 ];
 
 export class TouchControls {
-  // api: { key(code, down), look(dx, dy), pause(), swap(), toggleSteer() }
+  // api: { key(code, down), look(dx, dy), pause(), toggleSteer() }
+  // Combat on touch is just move (four directions) and Fire. Fire on an empty magazine reloads.
   constructor(api) {
     this.api = api;
     this.move = { f: 0, r: 0 };
@@ -78,14 +72,13 @@ export class TouchControls {
     root.id = 'touch';
     root.innerHTML = `
       <div id="tLook"></div>
-      <div id="tStickZone"><div id="tStick"><i></i></div></div>
+      <div id="tPad"><i data-d="up">▲</i><i data-d="left">◀</i><i data-d="right">▶</i><i data-d="down">▼</i></div>
       <button id="tMenu" aria-label="Menu">II</button>
       ${BUTTONS.map(([id, label, , group]) => `<button id="${id}" class="tb" data-g="${group}">${label}</button>`).join('')}`;
     document.body.appendChild(root);
-    this.stick = $('tStick'); this.knob = this.stick.firstElementChild;
 
     this.bindLook($('tLook'));
-    this.bindStick($('tStickZone'));
+    this.bindPad($('tPad'));
     $('tMenu').addEventListener('pointerdown', e => { e.preventDefault(); this.api.pause(); });
     for (const [id, , code, , hold] of BUTTONS) this.bindButton($(id), code, hold);
     // Fire doubles as a look surface so you can aim while shooting with one thumb.
@@ -119,33 +112,30 @@ export class TouchControls {
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   }
 
-  bindStick(zone) {
-    let id = null, ox = 0, oy = 0;
+  // Four-way pad: the finger's offset from the pad centre picks one direction (the stronger axis).
+  // Slide the thumb to change direction without lifting it.
+  bindPad(pad) {
+    let id = null;
     const set = (x, y) => {
-      let dx = x - ox, dy = y - oy;
-      const len = Math.hypot(dx, dy), k = len > STICK_R ? STICK_R / len : 1;
-      dx *= k; dy *= k;
-      this.knob.style.transform = `translate(${dx}px, ${dy}px)`;
-      const nx = dx / STICK_R, ny = dy / STICK_R, m = Math.hypot(nx, ny);
-      if (m < DEAD) { this.move.f = this.move.r = 0; return; }
-      const s = Math.min(1, (m - DEAD) / (1 - DEAD)) / m;
-      this.move.r = nx * s; this.move.f = -ny * s;
+      const r = pad.getBoundingClientRect();
+      const dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2);
+      let dir = '';
+      if (Math.max(Math.abs(dx), Math.abs(dy)) >= DEAD) dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+      this.move.f = dir === 'up' ? 1 : dir === 'down' ? -1 : 0;
+      this.move.r = dir === 'right' ? 1 : dir === 'left' ? -1 : 0;
+      pad.dataset.dir = dir;
     };
-    zone.addEventListener('pointerdown', e => {
-      if (id !== null) return;
-      id = e.pointerId; capture(zone, id);
-      const r = zone.getBoundingClientRect();
-      ox = e.clientX; oy = e.clientY;
-      this.stick.style.left = `${ox - r.left}px`; this.stick.style.top = `${oy - r.top}px`;
-      zone.classList.add('on'); set(ox, oy);
-    });
-    zone.addEventListener('pointermove', e => { if (e.pointerId === id) set(e.clientX, e.clientY); });
     const end = e => {
       if (e.pointerId !== id) return;
-      id = null; zone.classList.remove('on');
-      this.move.f = this.move.r = 0; this.knob.style.transform = '';
+      id = null; this.move.f = this.move.r = 0; pad.dataset.dir = '';
     };
-    zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end);
+    pad.addEventListener('pointerdown', e => {
+      if (id !== null) return;
+      e.preventDefault(); id = e.pointerId; capture(pad, id); set(e.clientX, e.clientY);
+    });
+    pad.addEventListener('pointermove', e => { if (e.pointerId === id) set(e.clientX, e.clientY); });
+    pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
+    pad.addEventListener('contextmenu', e => e.preventDefault());
   }
 
   bindButton(el, code, hold) {
@@ -153,8 +143,7 @@ export class TouchControls {
     const press = e => {
       e.preventDefault(); capture(el, e.pointerId);
       down.add(e.pointerId); el.classList.add('on');
-      if (code === '@swap') this.api.swap();
-      else if (code === '@steer') this.api.toggleSteer();
+      if (code === '@steer') this.api.toggleSteer();
       else this.api.key(code, true);
     };
     const release = e => {

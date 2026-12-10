@@ -109,9 +109,10 @@ export class Hud {
     const human = g.human;
     let prompt = '';
     if (human?.alive) {
-      if (human.hasBomb && g.siteAt(human.pos)) prompt = 'Hold E to plant';
-      else if (human.team === TEAM.DEF && b.state === 'planted' && Math.hypot(human.pos.x - b.pos.x, human.pos.y - b.pos.y, human.pos.z - b.pos.z) < 2.2) prompt = 'Hold E to defuse';
-      else {
+      const tc = document.body.classList.contains('touch');
+      if (human.hasBomb && g.siteAt(human.pos)) prompt = tc ? 'Stay on the site to plant' : 'Hold E to plant';
+      else if (human.team === TEAM.DEF && b.state === 'planted' && Math.hypot(human.pos.x - b.pos.x, human.pos.y - b.pos.y, human.pos.z - b.pos.z) < 2.2) prompt = tc ? 'Stay by the bomb to defuse' : 'Hold E to defuse';
+      else if (!tc) {
         const d = g.nearestDrop(human);
         if (d) prompt = `Press E to swap for ${weaponName(human.team, d.weapon)}`;
       }
