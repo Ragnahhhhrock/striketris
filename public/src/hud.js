@@ -35,6 +35,7 @@ export class Hud {
     if (e.type === 'feed') this.addFeed(e.crush && e.shape ? `${e.text} by the ${e.shape} block` : e.text, false, e.crush ? 'crush' : '');
     if (e.type === 'lines') { this.addFeed(`Line clear: ${e.count} cubes`, true); this.lineClear(e.count); }
     if (e.type === 'telegraph') this.blockTip();
+    if (e.type === 'live') $('coach').hidden = true;
     if (e.type === 'roundEnd') this.banner(`${this.side(e.winner)} win the round`, e.reason);
     if (e.type === 'match') this.banner(`${this.side(e.winner)} win the match`, 'Next match starting');
     if (e.type === 'round') $('banner').hidden = true;
@@ -73,7 +74,9 @@ export class Hud {
     this.tipShown = true;
     const el = $('tip');
     el.hidden = false;
-    el.textContent = 'Blocks stay for the round. Fill a wall-to-wall row of 5 or more and it clears.';
+    el.textContent = document.body.classList.contains('touch')
+      ? 'Block incoming! Tap Steer to drop it on enemies. Crushes count as your kills.'
+      : 'Blocks stay for the round. Steer one onto enemies (arrows) and crushes count as your kills.';
     clearTimeout(this.tipT);
     this.tipT = setTimeout(() => { el.hidden = true; }, 6000);
   }
@@ -91,7 +94,7 @@ export class Hud {
     const a = viewer;
     if (g.opts.respawn) {
       $('score').textContent = `${g.kills.attackers} : ${g.kills.defenders}`;
-      $('round').textContent = `First to ${RESPAWN.kills} · Rounds ${g.score.attackers}-${g.score.defenders}`;
+      $('round').textContent = g.score.attackers + g.score.defenders ? `First to ${RESPAWN.kills} · Rounds ${g.score.attackers}-${g.score.defenders}` : `First to ${RESPAWN.kills} kills`;
     } else {
       $('score').textContent = `${g.score.attackers} : ${g.score.defenders}`;
       $('round').textContent = `Round ${g.round}`;
