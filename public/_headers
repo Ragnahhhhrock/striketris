@@ -1,0 +1,9 @@
+# Always revalidate the page and its code so a release never mixes old and new modules.
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/src/*
+  Cache-Control: no-cache
+/style.css
+  Cache-Control: no-cache

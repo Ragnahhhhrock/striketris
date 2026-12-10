@@ -1,11 +1,11 @@
 import { TICK, PIECE, CELL, GRID_W as W, GRID_D as D, WEAPONS } from './config.js';
-import { Game } from './game.js?v=4';
+import { Game } from './game.js';
 import { Renderer } from './render.js';
-import { Hud } from './hud.js?v=5';
-import { Audio } from './audio.js?v=2';
+import { Hud } from './hud.js';
+import { Audio } from './audio.js';
 import { eyePos } from './actor.js';
 import { DEATH_CAM, deathView } from './deathcam.js';
-import { TouchControls } from './touch.js?v=9';
+import { TouchControls } from './touch.js';
 import { track } from './analytics.js';
 
 const $ = id => document.getElementById(id);
