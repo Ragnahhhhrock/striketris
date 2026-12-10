@@ -5,7 +5,7 @@ import { Hud } from './hud.js';
 import { Audio } from './audio.js';
 import { eyePos } from './actor.js';
 import { DEATH_CAM, deathView } from './deathcam.js';
-import { TouchControls } from './touch.js?v=7';
+import { TouchControls } from './touch.js?v=8';
 import { track } from './analytics.js';
 
 const $ = id => document.getElementById(id);
@@ -330,7 +330,7 @@ function specText(view) {
   const speed = simPaused ? 'Paused' : `${timeScale}x`;
   const cam = view.mode === 'free' ? 'Free camera' : `Following ${view.actor?.name ?? ''}`;
   const hint = touch.enabled
-    ? (view.mode === 'free' ? 'Pad flies, drag to look, Up and Down change height' : 'Next and Prev switch player, Camera goes free')
+    ? (view.mode === 'free' ? 'Stick flies, drag to look, Up and Down change height' : 'Next and Prev switch player, Camera goes free')
     : view.mode === 'free'
     ? 'WASD fly, Space up, C down, Shift fast, F follow, 1-4 speed, P pause, G new block'
     : 'Space or E next, Q previous, F free camera, 1-4 speed, P pause';
