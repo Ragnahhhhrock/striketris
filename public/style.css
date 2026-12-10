@@ -182,8 +182,8 @@ body:not([data-ctl="play"]) #tAim:not(.on), body[data-pad="steer"] #tAim:not(.on
 #touch .tb.on, #tMenu:active { background: var(--well-400); border-color: var(--ink); }
 #tMenu { display: block; top: calc(var(--st) + 14px); right: calc(var(--sr) + 14px); width: 44px; height: 44px; font-size: 14px; }
 #touch .tb[data-g="all"], #touch .tb[data-g="steerable"] { top: calc(var(--st) + 14px); height: 44px; width: 56px; font-size: 12px; }
-#tScores { right: calc(var(--sr) + 66px); }
-#tSteer { right: calc(var(--sr) + 130px); }
+
+#tSteer { right: calc(var(--sr) + 66px); }
 body[data-ctl] #touch .tb[data-g="all"] { display: block; }
 body[data-steerable="1"] #touch .tb[data-g="steerable"] { display: block; }
 body[data-pad="steer"] #tSteer { background: var(--steer); color: #001418; text-shadow: none; }
@@ -261,8 +261,8 @@ body.touch #clickNote { position: absolute; bottom: 70px; left: 50%; transform: 
   #tAim { right: calc(var(--sr) + 80px); bottom: calc(var(--sb) + 110px); }
   #touch .tb { width: 52px; height: 52px; font-size: 12px; }
   #touch .tb[data-g="all"], #touch .tb[data-g="steerable"] { height: 40px; width: 52px; }
-  #tScores { right: calc(var(--sr) + 62px); }
-  #tSteer { right: calc(var(--sr) + 120px); }
+
+  #tSteer { right: calc(var(--sr) + 62px); }
   #tDrop, #tNext, #tUpFly { right: calc(var(--sr) + 14px); bottom: calc(var(--sb) + 20px); width: 84px !important; height: 84px !important; }
   #tTumble, #tPrev, #tDownFly { right: calc(var(--sr) + 106px); bottom: calc(var(--sb) + 24px); width: 62px !important; height: 62px !important; }
   #tRotL, #tCam { right: calc(var(--sr) + 14px); bottom: calc(var(--sb) + 112px); }
@@ -284,3 +284,6 @@ body.touch #clickNote { position: absolute; bottom: 70px; left: 50%; transform: 
   #nextBox { width: 104px; padding: 4px 6px; font-size: 11px; }
   #nextBox canvas { width: 40px; height: 32px; }
 }
+
+/* Minimal HUD: timer, health, ammo. No next-block box, scores, kill feed or tip pop-ups. */
+#nextBox, #score, #round, #feed, #tip { display: none !important; }
