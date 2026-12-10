@@ -98,7 +98,7 @@ for (const seed of [1, 2, 3, 4]) {
 }
 
 test('a human carrier plants on site and the defender side can defuse', () => {
-  const game = new Game({ seed: 5, teamSize: 1, humanTeam: 'attackers', pieces: false, items: false });
+  const game = new Game({ seed: 5, teamSize: 1, humanTeam: 'attackers', pieces: false, items: false, bomb: true });
   const h = game.human, bot = game.actors.find(a => !a.isHuman);
   game.state = 'live'; game.timer = 100;
   for (const a of game.actors) { a.hasBomb = false; }
@@ -1168,4 +1168,17 @@ test('falling pieces can land in a stairwell and on a mezzanine deck', async () 
   const d = MEZZANINES[0].deck;
   const yd = validPlacement(g, cells, d[0], d[2], null);
   assert.equal(yd, 3, 'a piece over a mezzanine deck rests on the deck');
+});
+
+test('with no bomb, nobody carries one and time goes to the side with more players left', () => {
+  const game = new Game({ seed: 4, human: false, teamSize: 2, pieces: false });
+  assert.ok(!game.actors.some(a => a.hasBomb), 'no bomb carrier');
+  game.state = 'live';
+  game.actors.find(a => a.team === TEAM.DEF).alive = false;
+  game.timer = 0;
+  game.checkRoundEnd();
+  assert.equal(game.roundWinner, TEAM.ATT);
+  const g2 = new Game({ seed: 4, human: false, teamSize: 2, pieces: false });
+  g2.state = 'live'; g2.timer = 0; g2.checkRoundEnd();
+  assert.equal(g2.roundWinner, TEAM.DEF, 'a tie on time goes to the defenders');
 });

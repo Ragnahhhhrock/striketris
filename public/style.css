@@ -13,8 +13,7 @@ body[data-mode="menu"] #hud { display: none; }
 #timer.freeze { color: var(--gold); }
 #round { font-size: 11px; opacity: .65; }
 
-#minimap { position: absolute; top: 14px; left: 14px; border: 1px solid var(--line); background: #222; }
-#nextBox { position: absolute; top: 216px; left: 14px; width: 192px; background: var(--panel); padding: 6px 8px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+#nextBox { position: absolute; top: 14px; left: 14px; width: 192px; background: var(--panel); padding: 6px 8px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
 #feed { position: absolute; top: 14px; right: 14px; text-align: right; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
 #feed div { background: var(--panel); padding: 3px 8px; font-size: 13px; }
 #feed .big { background: #fff; color: #111; font-weight: 700; text-shadow: none; }
@@ -208,14 +207,15 @@ body[data-ctl="free"][data-pad=""] #touch .tb[data-g="free"] { display: block; }
 
 /* HUD fits a phone */
 body.touch #hud { padding: 0; }
-body.touch #minimap { width: 104px; height: 104px; top: calc(var(--st) + 14px); left: calc(var(--sl) + 14px); }
-body.touch #nextBox { top: calc(var(--st) + 124px); left: calc(var(--sl) + 14px); width: 104px; padding: 4px 6px; font-size: 11px; }
+body.touch #nextBox { top: calc(var(--st) + 14px); left: calc(var(--sl) + 14px); width: 104px; padding: 4px 6px; font-size: 11px; }
 body.touch #nextBox canvas { width: 40px; height: 32px; }
 body.touch #top { top: calc(var(--st) + 8px); padding: 3px 14px 4px; min-width: 120px; }
 body.touch #timer { font-size: 24px; }
 body.touch #feed { top: calc(var(--st) + 66px); right: calc(var(--sr) + 14px); max-width: 40vw; }
 body.touch #feed div { font-size: 11px; }
-body.touch #slots, body.touch #cls { display: none; }
+/* Clean phone HUD: health, ammo, timer, score. No weapon slots, team label or weapon name. */
+#cls { display: none !important; }
+body.touch #slots, body.touch #weapon, body.touch #round { display: none; }
 body.touch #vitals { left: 40%; right: auto; bottom: calc(var(--sb) + 10px); gap: 18px; }
 body.touch #vitals b { font-size: 24px; }
 body.touch #vitals .bar { width: 100px; }
@@ -237,7 +237,7 @@ body.touch #clickNote { position: absolute; bottom: 70px; left: 50%; transform: 
   body.touch #vitals b { font-size: 22px; }
   body.touch #vitals .bar { width: 80px; }
   body.touch #specbar { left: 14px; max-width: 60vw; }
-  body.touch #feed { max-width: 55vw; top: calc(var(--st) + 130px); }
+  body.touch #feed { max-width: 55vw; top: calc(var(--st) + 70px); }
   body.touch #top { left: 50%; transform: translateX(-50%); }
   body.touch #prompt { bottom: 290px; }
   body.touch #vitals { flex-direction: column; align-items: flex-start; gap: 6px; }

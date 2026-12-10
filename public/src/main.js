@@ -1,7 +1,7 @@
 import { TICK, PIECE, CELL, GRID_W as W, GRID_D as D, WEAPONS } from './config.js';
-import { Game } from './game.js';
+import { Game } from './game.js?v=2';
 import { Renderer } from './render.js';
-import { Hud } from './hud.js';
+import { Hud } from './hud.js?v=2';
 import { Audio } from './audio.js';
 import { eyePos } from './actor.js';
 import { DEATH_CAM, deathView } from './deathcam.js';
@@ -363,7 +363,6 @@ function frame(now) {
   renderer.update(dt, view);
   const h = game.human;
   hud.dying = !!deathCam;
-  hud.revealAll = !h || (!h.alive && camFree);
   const cam = view.mode === 'free' ? { alive: true, pos: { x: view.x, z: view.z }, yaw: view.yaw } : null;
   hud.update(dt, h?.alive ? h : view.actor, cam);
   document.body.dataset.view = view.mode;
