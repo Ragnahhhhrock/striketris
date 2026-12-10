@@ -1,4 +1,4 @@
-import { CELL, GRID_W as W, GRID_D as D, GRID_H as H, WEAPONS, TEAM, pieceHex, teamLabel, weaponName } from './config.js';
+import { CELL, GRID_W as W, GRID_D as D, GRID_H as H, WEAPONS, TEAM, RESPAWN, pieceHex, teamLabel, weaponName } from './config.js';
 import { SHAPES, orient } from './pieces.js';
 import { wallsIn, wallsMoving } from './walls.js';
 import { eyePos } from './actor.js';
@@ -77,8 +77,13 @@ export class Hud {
   update(dt, viewer, cam) {
     const g = this.game;
     const a = viewer;
-    $('score').textContent = `${g.score.attackers} : ${g.score.defenders}`;
-    $('round').textContent = `Round ${g.round}`;
+    if (g.opts.respawn) {
+      $('score').textContent = `${g.kills.attackers} : ${g.kills.defenders}`;
+      $('round').textContent = `First to ${RESPAWN.kills} · Rounds ${g.score.attackers}-${g.score.defenders}`;
+    } else {
+      $('score').textContent = `${g.score.attackers} : ${g.score.defenders}`;
+      $('round').textContent = `Round ${g.round}`;
+    }
     const b = g.bomb;
     let timerText = fmt(g.timer);
     let timerState = '';
@@ -113,8 +118,9 @@ export class Hud {
         const d = g.nearestDrop(human);
         if (d) prompt = `Press E to swap for ${weaponName(human.team, d.weapon)}`;
       }
-    } else if (human && !this.dying) prompt = 'Spectating. Space next player, F free camera';
-    if (g.state === 'freeze' && human?.alive) prompt = human.hasBomb ? `You carry the bomb. Sites are marked on the map` : 'Wipe out the other team';
+    } else if (human && g.opts.respawn && g.state === 'live') prompt = `Back in ${Math.max(1, Math.ceil(human.respawnT ?? 0))}`;
+    else if (human && !this.dying) prompt = 'Spectating. Space next player, F free camera';
+    if (g.state === 'freeze' && human?.alive) prompt = human.hasBomb ? `You carry the bomb. Sites are marked on the map` : g.opts.respawn ? `First team to ${RESPAWN.kills} kills wins` : 'Wipe out the other team';
     $('prompt').textContent = prompt;
 
     const cd = $('countdown');

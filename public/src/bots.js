@@ -24,6 +24,13 @@ export function initBrains(game) {
   });
 }
 
+// A bot back from a respawn gets a fresh brain and heads for the fight.
+export function initBrain(game, a) {
+  a.brain = newBrain(game);
+  const pool = POSTS[a.team === TEAM.ATT ? game.targetSite : ['A', 'B', 'mid'][Math.floor(game.rng() * 3)]];
+  a.brain.post = pool[Math.floor(game.rng() * pool.length)];
+}
+
 const newBrain = game => ({
   path: null, step: 0, goal: null, repath: game.rng() * 0.5, version: -1,
   target: null, seenFor: 0, sightCd: game.rng() * 0.1, heard: null, aimErrX: 0, aimErrY: 0,
@@ -60,6 +67,11 @@ function baseGoal(game, a) {
     return nav.nearest(bomb.pos);
   }
   if (b.heard && !a.hasBomb && bomb.state !== 'planted') return nav.nearest(b.heard);
+  // Respawn mode: no objective, so hunt the nearest enemy instead of holding a post.
+  if (game.opts.respawn) {
+    const foe = game.actors.filter(t => t.alive && t.team !== a.team).sort((p, q) => d2(p.pos, a.pos) - d2(q.pos, a.pos))[0];
+    if (foe) return nav.nearest(foe.pos);
+  }
   const [x, z] = b.post;
   return nav.nearest(cellCentre(x, 0, z));
 }

@@ -161,6 +161,10 @@ export const ROUND = {
   winScore: 8,
 };
 
+// Respawn mode (the default): team deathmatch. Dead players come back at their spawn after `delay` seconds with
+// `protect` seconds of spawn protection. A round goes to the first team to `kills`, or to the side ahead on time.
+export const RESPAWN = { delay: 3, protect: 2, kills: 15, time: 150, winScore: 2 };
+
 // Closing walls. Four slabs slide in from the edges and meet in the middle, squashing anyone still alive.
 // Times are seconds after the round goes live, so with ROUND.time at 115 everything is over before the clock.
 //   start   when the walls begin to move

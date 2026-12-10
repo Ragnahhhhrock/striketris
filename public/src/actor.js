@@ -22,7 +22,7 @@ export function resetActor(a) {
   for (const id of a.loadout) a.weapons[id] = WEAPONS[id].mag;
   a.weapons.knife = Infinity;
   a.gadget = null; a.gadgetN = 0; a.gadgetCd = 0; a.lastGadget = false;
-  a.spottedUntil = 0; a.scoped = false;
+  a.spottedUntil = 0; a.scoped = false; a.protectT = 0; a.respawnT = undefined;
   a.cur = l.primary; a.fireCd = 0; a.reloadT = 0; a.shotStreak = 0;
   a.brain = null;
 }
